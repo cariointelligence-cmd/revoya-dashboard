@@ -1,0 +1,90 @@
+<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revoya – kampanjan seuranta</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--mut:#667085;--acc:#1f5eff;--line:#e3e7ec}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:18px 16px 14px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+main{max-width:920px;margin:0 auto;padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.m b{display:block;font-size:24px}.m span{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;background:#e6edff;color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line);overflow-x:auto}.bar{flex:1 0 6px;background:var(--acc);border-radius:3px 3px 0 0;min-width:6px}
+.xl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--mut)}
+ol{padding-left:20px;margin:0}ol li{margin:0 0 8px}details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}summary small{font-weight:400;color:var(--mut)}
+pre{white-space:pre-wrap;font:inherit;background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 0}
+ul.f{margin:6px 0;padding-left:18px}a{color:var(--acc)}input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px;margin-bottom:8px}
+h3{font-size:14px;margin:10px 0 4px}
+</style></head><body>
+<header><h1>Revoya – kampanjan seuranta</h1><p id="upd">Ladataan…</p></header>
+<main>
+<div class="grid" id="metrics"></div>
+<div class="card"><h2>Tilanne juuri nyt <span class="pill" id="st"></span></h2><div id="sttext"></div><div class="mut" id="last"></div></div>
+<div class="card"><h2>Lähetykset tunneittain (48 h)</h2><div class="chart" id="chart"></div><div class="xl" id="xl"></div></div>
+<div class="card"><h2>Lähetykset päivittäin</h2><div class="chart" id="dchart"></div><div class="xl" id="dxl"></div><div class="mut" id="days" style="margin-top:8px"></div></div>
+<div class="card"><h2>Kontaktoidut yritykset</h2><p class="mut">Yhteystietoja ei näytetä. Ajat Suomen aikaa (Europe/Helsinki).</p>
+<input id="tq" placeholder="Hae yritystä…"><table><thead><tr><th>Yritys</th><th>Ensimmäinen viesti</th><th>Viestit</th></tr></thead><tbody id="tb"></tbody></table><div id="tmore"></div></div>
+<div class="card"><h2>Viestin rakenne</h2>
+<p>Jokainen ensimmäinen viesti rakennetaan yrityksen omista tiedoista: nimi, toimiala, paikkakunta, verkkosivuilla julkaistu nimike ja se, mistä yhteystieto löytyi. Viestissä on vähintään kaksi yrityskohtaista faktaa.</p>
+<ol><li><b>Aihe</b> – lyhyt, pienillä kirjaimilla: ”sähköpostit ja aikataulut”. Jatkoviestit samassa viestiketjussa.</li>
+<li><b>Avaus ja personointi</b> – yrityksen nimi, toimiala ja paikkakunta, tarvittaessa nimike ja yhteystiedon lähde.</li>
+<li><b>Esittely ja hyöty</b> – Linda Revoya Flow'sta ja toimialan oma hyötylause.</li>
+<li><b>Yksi kysymys</b> – yksi selkeä toimintakehote, johon riittää vastaus ”kyllä”.</li>
+<li><b>Allekirjoitus ja poistumisohje</b> – Linda Leskinen, Revoya Flow, ja ohje viestien lopettamiseen.</li>
+<li><b>Jatkoviestit</b> – 1. jatkoviesti noin 3 arkipäivän ja 2. noin 7 arkipäivän jälkeen, jos vastausta ei ole tullut.</li></ol>
+<p class="mut" style="margin-top:10px">Lähettäjä: Linda Leskinen, Revoya Flow. Pelkkä teksti, ei linkkejä ensimmäisessä viestissä.</p></div>
+<div class="card"><h2>Lähetetyt viestit ja personoinnit</h2><p class="mut">Viestit näytetään lähetetyn viestipohjan ja yrityksen omien tietojen perusteella. Vastaanottajan nimi on korvattu merkinnällä [nimi poistettu]. Yhteystietoja ei näytetä.</p>
+<input id="q" placeholder="Hae yritystä…"><div id="msgs"></div><div id="more"></div></div>
+<p class="mut" style="text-align:center">Revoya Flow · Sivu päivittyy automaattisesti.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fi=n=>Number(n).toLocaleString("fi-FI");
+const fdt=t=>{if(!t)return"";const[d,h]=t.split(" ");const[y,m,dd]=d.split("-");return `${+dd}.${+m}.${y}${h?" klo "+h.slice(0,5).replace(":","."):""}`};
+const fmt=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??"");
+const SL={1:"1. viesti",11:"1. jatkoviesti",12:"2. jatkoviesti",3:"Aiempi viesti"};
+let D=null,T=null,shown=20,tshown=100;
+function greet(b,c){const L=b.split("\n");if(["Hei,","Hei"].includes(L[0].trim()))L[0]=c.g?"Hei [nimi poistettu],":"Hei,";return L.join("\n")}
+function render1(c){const P=T.perso,S=T.seq;
+ if(c.v==="p"){const g=T.segments[c.seg]||T.segments.muut;
+  const key=c.co&&c.city?"open_company_city":c.co?"open_company":c.city?"open_city":"open_plain";
+  let p1=[fmt(P[key],{c:c.co,city:c.city,seg_plural:g.seg_plural})];
+  if(c.role)p1.push(fmt(P.role_line,{role:c.role}));
+  if(c.src)p1.push(P["source_"+c.src]);
+  return (c.g?"Hei [nimi poistettu],":"Hei,")+"\n\n"+[p1.join(" "),P.intro+" "+g.benefit,fmt(P.cta,{cta_ctx:g.cta_ctx})].join("\n\n")+"\n\n"+S.signature+"\n\n"+S.optout}
+ if(c.v==="o"){const obs=c.co&&c.cat?fmt(S.observations[c.cat],{c:c.co}):c.co?fmt(S.obs_neutral_company,{c:c.co}):S.obs_neutral;
+  return greet(T.step1_old.replace("{obs}",obs),c).trim()+"\n\n"+S.signature+"\n\n"+S.optout}
+ return null}
+function renderFU(c,st){return greet(st===11?T.fu1:T.fu2,c).trim()+"\n\n"+T.seq.signature+"\n\n"+T.seq.optout}
+function facts(c){const f=[];if(c.co)f.push("Yrityksen nimi: "+c.co);
+ if(c.v==="p"){const g=T.segments[c.seg];if(c.seg!=="muut"&&g)f.push("Toimiala: "+g.seg_plural);if(c.city)f.push("Paikkakunta: "+c.city);if(c.role)f.push("Verkkosivuilla julkaistu nimike: "+c.role);
+  if(c.src)f.push({contact_page:"Yhteystieto löytyi yrityksen yhteystietosivulta",website:"Yhteystieto löytyi yrityksen verkkosivuilta",finder:"Yhteystieto löytyi Finderin yrityshausta"}[c.src])}
+ if(c.v==="o"&&c.cat)f.push("Toimiala: "+(T.seq.observations[c.cat].split("jotka ")[1]||"").replace(/\.$/,""));return f}
+function chart(el,xl,arr,lab){const mx=Math.max(1,...arr.map(x=>x[1]));$(el).innerHTML=arr.map(([h,n])=>`<div class="bar" title="${lab(h)}: ${n}" style="height:${Math.max(2,n/mx*100)}%"></div>`).join("");
+ $(xl).innerHTML=arr.length?`<span>${lab(arr[0][0])}</span><span>${lab(arr[arr.length-1][0])}</span>`:""}
+function render(){T=D.templates;
+ $("upd").textContent="Päivitetty "+D.updated+" (Suomen aikaa)";
+ const M=[["Lähetetty yhteensä",D.total_sent],["Lähetetty tänään",D.sent_today],["Jonossa (uudet yritykset)",D.queue_size],["Kontaktoidut yritykset",D.companies_contacted],["Ensimmäiset viestit",D.first_msgs],["Jatkoviestit",D.fu1+D.fu2],["Hyväksytyt liidit",D.approved_leads],["Tarkastetut yritykset",D.companies_checked]];
+ $("metrics").innerHTML=M.map(([l,v])=>`<div class="m"><b>${fi(v)}</b><span>${l}</span></div>`).join("");
+ $("st").textContent=D.status;$("sttext").textContent=D.status_text;
+ $("last").textContent=`Viimeisin lähetys: ${fdt(D.last_send)} · Päivätavoite ${fi(D.daily_target)} viestiä · Kerätyt liidit (yhteystieto löytyi): ${fi(D.collected_leads)}`;
+ chart("chart","xl",D.per_hour,h=>fdt(h+":00"));chart("dchart","dxl",D.per_day,d=>fdt(d));
+ $("days").textContent="Viimeiset 7 päivää: "+D.per_day.slice(-7).map(([d,n])=>fdt(d)+" "+fi(n)).join(" · ");
+ table();msgs()}
+function filt(q){q=q.trim().toLowerCase();return D.companies.filter(c=>!q||c.c.toLowerCase().includes(q))}
+function table(){const L=filt($("tq").value);
+ $("tb").innerHTML=L.slice(0,tshown).map(c=>`<tr><td>${esc(c.c)}</td><td>${fdt(c.t)}</td><td class="mut">${c.s.map(s=>SL[s[0]]||"").join(", ")}</td></tr>`).join("");
+ $("tmore").innerHTML=L.length>tshown?`<p><a href="#" onclick="tshown+=200;table();return false">Näytä lisää (${fi(L.length-tshown)} jäljellä)</a></p>`:""}
+function msgs(){const L=filt($("q").value);
+ $("msgs").innerHTML=L.slice(0,shown).map((c,i)=>`<details data-i="${D.companies.indexOf(c)}"><summary>${esc(c.c)} <small>· ${fdt(c.t)} · ${c.s.length} viesti${c.s.length>1?"ä":""}</small></summary><div></div></details>`).join("");
+ $("more").innerHTML=L.length>shown?`<p><a href="#" onclick="shown+=50;msgs();return false">Näytä lisää (${fi(L.length-shown)} jäljellä)</a></p>`:"";
+ document.querySelectorAll("#msgs details").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open||d.dataset.r)return;d.dataset.r=1;const c=D.companies[+d.dataset.i];
+  const f=facts(c);let h=f.length?`<b>Yrityskohtaiset personointifaktat:</b><ul class="f">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+  c.s.forEach(([st,ts])=>{const t=st===1?render1(c):(st===11||st===12)?renderFU(c,st):null;
+   h+=`<h3>${SL[st]||"Viesti"} · ${fdt(ts)}</h3><p class="mut">Aihe: ${esc(st===1?T.seq.subject:"Re: "+T.seq.subject)}</p>${t?`<pre>${esc(t)}</pre>`:`<p class="mut">Viestin tekstiä ei ole saatavilla.</p>`}`});
+  d.querySelector("div").innerHTML=h}))}
+$("q").addEventListener("input",()=>{shown=20;msgs()});$("tq").addEventListener("input",()=>{tshown=100;table()});
+async function load(){try{const r=await fetch("data.json?t="+Date.now(),{cache:"no-store"});D=await r.json();render()}catch(e){$("upd").textContent="Tietojen lataus epäonnistui, yritetään uudelleen…"}}
+load();setInterval(load,5*60*1000);
+</script></body></html>
